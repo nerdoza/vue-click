@@ -1,9 +1,10 @@
 # Vue Click
+[![npm](https://img.shields.io/npm/v/vue-click)](https://www.npmjs.com/package/vue-click)
 [![Publish](https://github.com/nerdoza/vue-click/actions/workflows/publish.yml/badge.svg)](https://github.com/nerdoza/vue-click/actions/workflows/publish.yml)
 
 A `v-click` directive for Vue 3. It adds double click, hold, repeat, press and release behaviors, plus `once`, `throttle` and `debounce` modifiers. Mouse and touch input behave the same way, and keyboard activation works for plain clicks.
 
-**[Try the demo](https://nerdoza.github.io/vue-click/)**
+**[Try the demo](https://nerdoza.github.io/vue-click/)** · [npm package](https://www.npmjs.com/package/vue-click)
 
 # Installation
 
