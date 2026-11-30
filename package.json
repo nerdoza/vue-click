@@ -1,6 +1,6 @@
 {
   "name": "vue-click",
-  "version": "2.2.3",
+  "version": "2.3.0",
   "private": false,
   "description": "Vue 3 click directive with double click, hold, repeat, press and release behaviors, and once, throttle and debounce modifiers.",
   "author": "Zachary Cardoza",
