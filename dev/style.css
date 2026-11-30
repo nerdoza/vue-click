@@ -7,6 +7,7 @@
   --button: #f6f8fa;
   --accent: #0969da;
   --fired: #1a7f37;
+  --fill: #0969da33;
   color-scheme: light;
 }
 
@@ -20,6 +21,7 @@
     --button: #212830;
     --accent: #4493f8;
     --fired: #3fb950;
+    --fill: #4493f84d;
     color-scheme: dark;
   }
 }
@@ -93,7 +95,7 @@ section {
   border-radius: 8px;
 }
 
-section > p {
+section p {
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -110,6 +112,51 @@ label {
 
 .result {
   margin: 0.5rem 0 0;
+}
+
+section p.after {
+  margin: 0.75rem 0 0;
+}
+
+/* The last two sections take the whole row. */
+section.wide {
+  grid-column: 1 / -1;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  column-gap: 1rem;
+}
+
+/* The examples beside their CSS, which gets the room for its longest line. */
+.styling {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.styling > div {
+  flex: 1 1 17rem;
+}
+
+.styling > pre {
+  flex: 1.6 1 29rem;
+}
+
+/* The live list of a button's data-vc-* attributes. Two lines' room, so a press doesn't move what's below. */
+.attributes {
+  min-height: 3em;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.attributes .state {
+  color: var(--accent);
 }
 
 /* Demo buttons, with the styles the README recommends for v-click elements. */
@@ -174,6 +221,22 @@ button[data-vc-state-deactivated] {
 
 button[data-vc-bind-hold] {
   border-style: dashed;
+}
+
+/* The Styling section's examples, as shown on the page. */
+.fill {
+  background-image: linear-gradient(var(--fill), var(--fill));
+  background-repeat: no-repeat;
+  background-size: 0 100%;
+}
+
+.fill[data-vc-state-active] {
+  background-size: 100% 100%;
+  transition: background-size 1s linear;
+}
+
+.send[data-vc-state-deactivated]::after {
+  content: "sent";
 }
 
 button:disabled {
