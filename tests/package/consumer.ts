@@ -5,6 +5,10 @@ import VueClick, { ClickDirective, type ClickHandler } from 'vue-click'
 
 const directive: Directive = ClickDirective
 
+// It takes SVG elements as well as HTML ones, as in `<svg v-click="spin">`.
+export const onSvg: ObjectDirective<SVGSVGElement, ClickHandler | null | undefined> = ClickDirective
+export const onButton: ObjectDirective<HTMLButtonElement, ClickHandler | null | undefined> = ClickDirective
+
 createApp({})
   .use(VueClick)
   .directive('click', directive)

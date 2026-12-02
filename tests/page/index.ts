@@ -57,7 +57,7 @@ const ids = [
   'formSingle', 'formHold', 'formSubmit', 'link', 'outer', 'inner', 'innerStop', 'innerHoldStop', 'outerRelease',
   'releaseStopChild', 'pressOnceStopChild', 'debounceDisable', 'onceThenHold', 'holdAfterOnce', 'holdThenOnce',
   'onceAfterHold', 'onceA', 'onceB', 'bareUnit', 'typo', 'twoBehaviors', 'twoModifiers', 'shadowRelease',
-  'repeat', 'repeat50', 'repeatOnce'
+  'repeat', 'repeat50', 'repeatOnce', 'svg'
 ]
 const handlers: Record<string, (arg: unknown) => unknown> = {}
 ids.forEach(id => { handlers[id] = (arg) => { calls.push({ id, arg }) } })
@@ -138,6 +138,7 @@ const app = createApp({
     <button data-testid="repeatOnce" v-click.repeat.once="h.repeatOnce">repeat.once</button>
     <button data-testid="throws" v-click="h.throws">throws</button>
     <button data-testid="rejects" v-click="h.rejects">rejects</button>
+    <svg data-testid="svg" width="56" height="56" style="touch-action: none" v-click="h.svg"><circle cx="28" cy="28" r="28" /></svg>
   `
 })
 

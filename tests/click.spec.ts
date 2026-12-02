@@ -350,6 +350,16 @@ test.describe('behaviors', () => {
     await expectCalls(page, 'comboHold', [null])
     expect(await callsOf(page, 'comboSingle')).toEqual([null])
   })
+
+  test('an SVG element fires for a mouse click and a tap, and gets its data attributes', async ({ page }) => {
+    await expect(page.getByTestId('svg')).toHaveAttribute('data-vc-bind-click', '')
+    await click(page, 'svg')
+    await expectCalls(page, 'svg', [null])
+
+    const touch = await touchscreen(page)
+    await touch.tap(await finger(page, 'svg'))
+    await expectCalls(page, 'svg', [null, null])
+  })
 })
 
 test.describe('primary mouse button only', () => {
