@@ -3,10 +3,11 @@ const neostandard = require('neostandard')
 module.exports = [
   // Global, so they cover every block below (neostandard's own `ignores` option only reaches its blocks).
   { ignores: neostandard.resolveIgnoresFromGitignore() },
-  ...neostandard({ ts: true }),
+  // The package tests' consumer.mts and consumer.cts are TypeScript too.
+  ...neostandard({ ts: true, filesTs: ['**/*.mts', '**/*.cts'] }),
   {
     // The type-aware checks the previous `standard-with-typescript` config ran, which neostandard leaves out.
-    files: ['**/*.ts'],
+    files: ['**/*.ts', '**/*.mts', '**/*.cts'],
     languageOptions: {
       parserOptions: {
         project: './tsconfig.eslint.json',

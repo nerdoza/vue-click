@@ -11,10 +11,14 @@ const install = path.join(__dirname, 'node_modules', pkg.name)
 const [packed] = JSON.parse(execSync('npm pack --json --loglevel=error --pack-destination tests/package', { cwd: root, encoding: 'utf8' }))
 const files = packed.files.map(file => file.path)
 
+// The files package.json points at: its fields, and its exports' targets other than patterns (`./dist/*`).
+const targets = value => typeof value === 'string' ? [value] : Object.values(value).flatMap(targets)
+const entries = [pkg.main, pkg.module, pkg.types, pkg.unpkg, pkg.jsdelivr, ...targets(pkg.exports)].filter(file => !file.includes('*'))
+
 try {
-  const missing = [pkg.main, pkg.types].map(file => path.posix.normalize(file)).filter(file => !files.includes(file))
+  const missing = [...new Set(entries.map(file => path.posix.normalize(file)))].filter(file => !files.includes(file))
   if (missing.length > 0) {
-    throw new Error(`package.json points at ${missing.join(' and ')}, which the package doesn't include. Packed: ${files.join(', ')}`)
+    throw new Error(`package.json points at ${missing.join(', ')}, which the package doesn't include. Packed: ${files.join(', ')}`)
   }
 
   fs.rmSync(install, { recursive: true, force: true })

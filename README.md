@@ -32,6 +32,8 @@ import { ClickDirective as vClick } from 'vue-click'
 
 With the Options API, add `directives: { click: ClickDirective }` to the component. To give it another name, register it yourself: `app.directive('tap', ClickDirective)` makes it `v-tap`. TypeScript types are included, and installing the plugin registers `v-click` for template type-checking with Vue 3.5 or later (Volar, `vue-tsc`). A value that isn't a handler, such as `v-click="remove(item)"`, is then a type error.
 
+The package has two builds. `import` gets the ES module build (`dist/index.mjs`), which imports the same Vue build as the rest of your app. `require` gets the UMD build (`dist/index.js`), which is also the one for script tags.
+
 ## CDN
 
 Without a build step, load the UMD build from [unpkg](https://unpkg.com/) or [jsDelivr](https://www.jsdelivr.com/package/npm/vue-click), after Vue. It defines a `VueClick` global:
@@ -173,7 +175,7 @@ button[data-vc-bind-hold] {
 
 Development needs Node.js 22.15 or later (CI runs Node.js 26). `npm run dev` serves the demo page from `dev/`, and `npm run lint` and `npm run typecheck` check the code.
 
-`npm test` runs the Playwright suite in `tests/`, which drives a test page with real mouse, keyboard and touch input in Chromium. Install the browser once with `npx playwright install chromium`. `npm run test:package` builds and packs the package as npm would publish it. It then type-checks a consumer against the package's typings, runs the same suite against the packed bundle, and loads the bundle from a `<script>` tag and on the server (see `tests/package`).
+`npm test` runs the Playwright suite in `tests/`, which drives a test page with real mouse, keyboard and touch input in Chromium. Install the browser once with `npx playwright install chromium`. `npm run test:package` builds and packs the package as npm would publish it. It then type-checks consumers against the package's typings, with bundler and Node (`nodenext`) module resolution, and runs the same suite against the packed package, resolved as an app's bundler resolves it. It also loads the UMD build from a `<script>` tag and with `require`, imports the ES module build in Node, and bundles a minimal app with webpack to check that Vue's template compiler stays out of it (see `tests/package`).
 
 To release, bump `version` in `package.json` and merge to `main`. The Publish workflow runs the tests, then publishes any version npm doesn't have yet. It publishes through npm trusted publishing, so no npm token is stored and provenance is attached automatically. It then deploys the demo and creates the GitHub release. If a release fails partway, re-run the workflow, or run it by hand from the Actions tab: it finishes whichever steps haven't succeeded for that version.
 
