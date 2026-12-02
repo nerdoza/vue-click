@@ -45,9 +45,11 @@ const controlClickIsSecondary = () => /Mac|iPhone|iPad|iPod/.test(navigator.plat
 /** The primary mouse button, unless the platform reads this press as a secondary click. */
 const isPrimaryButton = (event: MouseEvent) => event.button === 0 && !(event.ctrlKey && controlClickIsSecondary())
 
+/** What v-click binds to. It only uses what HTML and SVG elements share: `dataset`, `contains` and their events. */
+type ClickElement = HTMLElement | SVGElement
 type Teardown = () => void
 type Fire = () => void
-type BehaviorBinder = (el: HTMLElement, bindingOptions: BindingOptions, fire: Fire) => Teardown
+type BehaviorBinder = (el: ClickElement, bindingOptions: BindingOptions, fire: Fire) => Teardown
 
 const listen = <E extends Event>(target: EventTarget, types: string[], listener: (event: E) => void, options = eventOptions): Teardown => {
   types.forEach(type => target.addEventListener(type, listener as EventListener, options))
@@ -57,7 +59,7 @@ const listen = <E extends Event>(target: EventTarget, types: string[], listener:
 /** Elements with a `v-click.stop`, and how many: they claim the input that starts inside them. */
 const claimingElements = new WeakMap<Node, number>()
 
-const claim = (el: HTMLElement): Teardown => {
+const claim = (el: ClickElement): Teardown => {
   claimingElements.set(el, (claimingElements.get(el) ?? 0) + 1)
   let claimed = true
   return () => {
@@ -74,7 +76,7 @@ const claim = (el: HTMLElement): Teardown => {
 }
 
 /** Whether input aimed at `target` was claimed by a `v-click.stop` element inside `el`, so `el` leaves it alone. */
-const claimedInside = (el: HTMLElement, target: EventTarget | null) => {
+const claimedInside = (el: ClickElement, target: EventTarget | null) => {
   for (let node = target as Node | null; node !== null && node !== el; node = node.parentNode) {
     if (claimingElements.has(node)) {
       return true
@@ -97,7 +99,7 @@ interface Claims {
  * way down) or the release lands outside the descendant. Listening in the capture phase on `el`, this sees each press
  * before the descendant's own directives do.
  */
-const rememberClaims = (el: HTMLElement): Claims => {
+const rememberClaims = (el: ClickElement): Claims => {
   let mouseClaimed = false
   let unlistenRelease: Teardown = () => {}
   const claimedTouches = new Set<number>()
@@ -185,7 +187,7 @@ interface PressTracker {
  * released on `el` without straying past `defaultMoveTolerance`; `onEnd(false)` means it was cancelled instead: moved
  * too far, released elsewhere, interrupted by `touchcancel` or another touch on `el`, or torn down.
  */
-const trackPress = (el: HTMLElement, onStart: () => void, onEnd: (released: boolean) => void, preventDefault = true): PressTracker => {
+const trackPress = (el: ClickElement, onStart: () => void, onEnd: (released: boolean) => void, preventDefault = true): PressTracker => {
   const claims = rememberClaims(el)
   let press: { x: number, y: number, touchId: number | null } | null = null
   /** Removes the listeners that follow the current press: on `window` for a mouse, on the touched node for a touch. */
@@ -365,7 +367,7 @@ interface ClickActionGuard {
  * a mouse press on `el` has its default action cancelled. A keyboard or assistive-tech `click` has no mouse press
  * before it and keeps its action.
  */
-const guardClickActions = (el: HTMLElement): ClickActionGuard => {
+const guardClickActions = (el: ClickElement): ClickActionGuard => {
   /** Set by the release of a primary press on `el`, for the `click` (if any) that the release makes. */
   let armed = false
   let unlistenRelease: Teardown = () => {}
@@ -420,9 +422,9 @@ interface ElementState {
   stopActiveState: Teardown
 }
 
-const elementStates = new WeakMap<HTMLElement, ElementState>()
+const elementStates = new WeakMap<ClickElement, ElementState>()
 
-const elementState = (el: HTMLElement): ElementState => {
+const elementState = (el: ClickElement): ElementState => {
   let state = elementStates.get(el)
   if (state === undefined) {
     const dataState = dataStatePrefix + dataStateActivePostfix
@@ -453,7 +455,7 @@ const singleBehavior: BehaviorBinder = (el, bindingOptions, fire) => {
 }
 
 /** Fires on keyboard and assistive-tech activation, which reach `el` as a `click` with no pointer press before it. */
-const listenForActivation = (el: HTMLElement, tracker: PressTracker, fire: Fire): Teardown => {
+const listenForActivation = (el: ClickElement, tracker: PressTracker, fire: Fire): Teardown => {
   return listen(el, ['click'], (event: MouseEvent) => {
     // The click a claimed mouse press makes is a mouse click (`detail` above 0). A keyboard click can arrive before the
     // claim is cleared, since input is handled ahead of the timer that clears it, so it mustn't be taken for one.
@@ -541,7 +543,7 @@ const repeatBehavior: BehaviorBinder = (el, bindingOptions, fire) => {
 }
 
 /** Fires on each trusted edge event of the primary input on `el`, cancelling its default action. */
-const onEdge = (el: HTMLElement, fire: Fire) => (event: MouseEvent | TouchEvent) => {
+const onEdge = (el: ClickElement, fire: Fire) => (event: MouseEvent | TouchEvent) => {
   if (event.isTrusted && !claimedInside(el, event.target)) {
     if (event.cancelable) {
       event.preventDefault()
@@ -559,7 +561,7 @@ const pressBehavior: BehaviorBinder = (el, bindingOptions, fire) => listen(el, [
  * Whether a touch was lifted over `el`. A `mouseup` goes to the element under the pointer, but a `touchend` goes to the
  * node the touch started on, wherever the finger is lifted, so the point has to be looked up.
  */
-const liftedOver = (el: HTMLElement, touch: Touch) => {
+const liftedOver = (el: ClickElement, touch: Touch) => {
   // Through the element's own root: inside a shadow root, the document would only find the shadow host.
   const root = el.getRootNode() as Partial<DocumentOrShadowRoot>
   const over = root.elementFromPoint?.(touch.clientX, touch.clientY) ?? null
@@ -692,15 +694,15 @@ const bindModifier = (bindingOptions: BindingOptions, dispatch: Dispatch): Modif
   }
 }
 
-const isDisabled = (el: HTMLElement) => (el as { disabled?: unknown }).disabled === true
+const isDisabled = (el: ClickElement) => (el as { disabled?: unknown }).disabled === true
 
 const bindingKey = (binding: DirectiveBinding, vnode: VNode) => vnode.dirs?.indexOf(binding) ?? -1
 
 /** A v-click handler. It's called with the directive's argument, or `null` without one, and never with the event. */
 export type ClickHandler = (argument: string | null) => unknown
 
-export const ClickDirective: ObjectDirective<HTMLElement, ClickHandler | null | undefined> = {
-  mounted (el: HTMLElement, binding, vnode) {
+export const ClickDirective: ObjectDirective<ClickElement, ClickHandler | null | undefined> = {
+  mounted (el: ClickElement, binding, vnode) {
     const bindingOptions = ParseBinding(binding)
     if (bindingOptions.problems.length > 0) {
       const directive = 'v-click' + (binding.arg !== undefined ? `:${binding.arg}` : '') + Object.keys(binding.modifiers).map(modifier => `.${modifier}`).join('')
@@ -764,14 +766,14 @@ export const ClickDirective: ObjectDirective<HTMLElement, ClickHandler | null | 
       }
     })
   },
-  updated (el: HTMLElement, binding, vnode) {
+  updated (el: ClickElement, binding, vnode) {
     const clickBinding = elementStates.get(el)?.bindings.get(bindingKey(binding, vnode))
     if (clickBinding !== undefined) {
       // Only the handler and its argument follow the binding; the behavior, modifier and time stay as mounted.
       clickBinding.bindingOptions.dispatch = ParseBinding(binding).dispatch
     }
   },
-  beforeUnmount (el: HTMLElement, binding, vnode) {
+  beforeUnmount (el: ClickElement, binding, vnode) {
     elementStates.get(el)?.bindings.get(bindingKey(binding, vnode))?.teardown()
   }
 }

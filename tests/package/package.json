@@ -1,0 +1,4 @@
+{
+  "description": "Its own package scope, so `vue-click` resolves here to the packed package in node_modules, as in an app. Under the root package.json, whose `exports` allow self-reference, it resolves to the repo's own dist.",
+  "private": true
+}
