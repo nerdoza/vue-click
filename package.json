@@ -75,7 +75,7 @@
     "typescript": "^6.0.3",
     "vue": "^3.5.46",
     "webpack": "^5.113.0",
-    "webpack-cli": "^7.3.1",
+    "webpack-cli": "^8.0.0",
     "webpack-dev-server": "^6.1.0"
   }
 }
